@@ -1,13 +1,10 @@
 import { useState } from "react";
-import type { CreateMetric, Direction } from "@bluehealth/shared";
+import { Direction, type CreateMetric } from "@bluehealth/shared";
 import { createMetricSchema } from "@bluehealth/shared";
 import { Card, CardHeader } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
-
-const baseLabelClassName =
-  "font-(--font-mono) text-xs text-brand-teal uppercase tracking-wide block mb-1";
 
 type MetricFormProps = {
   onCreateMetric: (data: CreateMetric) => Promise<unknown>;
@@ -16,7 +13,9 @@ type MetricFormProps = {
 export function MetricForm({ onCreateMetric }: MetricFormProps) {
   const [name, setName] = useState("");
   const [unit, setUnit] = useState("");
-  const [direction, setDirection] = useState<Direction>("HIGHER_IS_BETTER");
+  const [direction, setDirection] = useState<Direction>(
+    Direction.HIGHER_IS_BETTER,
+  );
   const [thresholdRed, setThresholdRed] = useState("");
   const [thresholdYellow, setThresholdYellow] = useState("");
   const [thresholdGreen, setThresholdGreen] = useState("");
@@ -47,7 +46,7 @@ export function MetricForm({ onCreateMetric }: MetricFormProps) {
       setFeedback({ message: "Metric created.", type: "success" });
       setName("");
       setUnit("");
-      setDirection("HIGHER_IS_BETTER");
+      setDirection(Direction.HIGHER_IS_BETTER);
       setThresholdRed("");
       setThresholdYellow("");
       setThresholdGreen("");
@@ -91,14 +90,16 @@ export function MetricForm({ onCreateMetric }: MetricFormProps) {
       </div>
 
       <div>
-        <label className={baseLabelClassName}>Direction</label>
+        <label className="font-(--font-mono) text-xs text-brand-teal uppercase tracking-wide block mb-1">
+          Direction
+        </label>
         <select
           value={direction}
           onChange={(e) => setDirection(e.target.value as Direction)}
           className="border border-brand-border rounded-lg h-[50px] px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue w-full"
         >
-          <option value="HIGHER_IS_BETTER">Higher is better</option>
-          <option value="LOWER_IS_BETTER">Lower is better</option>
+          <option value={Direction.HIGHER_IS_BETTER}>Higher is better</option>
+          <option value={Direction.LOWER_IS_BETTER}>Lower is better</option>
         </select>
       </div>
 

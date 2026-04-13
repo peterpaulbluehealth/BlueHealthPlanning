@@ -1,9 +1,9 @@
-import type { ColorStatus } from "@bluehealth/shared";
+import { ColorStatus } from "@bluehealth/shared";
 
 const colorMap: Record<ColorStatus, string> = {
-  green: "bg-status-green",
-  yellow: "bg-status-yellow",
-  red: "bg-status-red",
+  [ColorStatus.GREEN]: "bg-status-green",
+  [ColorStatus.YELLOW]: "bg-status-yellow",
+  [ColorStatus.RED]: "bg-status-red",
 };
 
 export function StatusDot({ status }: { status: ColorStatus }) {

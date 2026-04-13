@@ -18,10 +18,15 @@ export function FeedbackBadge({
     }
   }, [type, onDismiss]);
 
-  const className =
-    type === "success"
-      ? "text-sm text-brand-success bg-brand-success/10 rounded-xl px-4 py-2 border border-brand-success/20"
-      : "text-sm text-brand-destructive bg-brand-destructive/10 rounded-xl px-4 py-2 border border-brand-destructive/20";
-
-  return <div className={className}>{message}</div>;
+  return (
+    <div
+      className={
+        type === "success"
+          ? "text-sm text-brand-success bg-brand-success/10 rounded-xl px-4 py-2 border border-brand-success/20"
+          : "text-sm text-brand-destructive bg-brand-destructive/10 rounded-xl px-4 py-2 border border-brand-destructive/20"
+      }
+    >
+      {message}
+    </div>
+  );
 }

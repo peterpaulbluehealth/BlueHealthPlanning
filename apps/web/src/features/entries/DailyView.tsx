@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { EntryWithStatus, Metric } from "@bluehealth/shared";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 import { StatusDot } from "./StatusDot";
 import { Card, CardHeader } from "../../components/Card";
+import { DeleteButton } from "../../components/DeleteButton";
+import { Input } from "../../components/Input";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
 
@@ -52,7 +53,7 @@ export function DailyView({
           <CardHeader title="Daily View" />
 
           <div className="flex items-center gap-2 sm:ml-auto">
-            <input
+            <Input
               type="date"
               value={date}
               onChange={(e) => onDateChange(e.target.value)}
@@ -115,13 +116,10 @@ export function DailyView({
                 {entry.value} {entry.metric.unit}
               </span>
 
-              <button
-                type="button"
+              <DeleteButton
                 onClick={() => handleDelete(entry.id)}
-                className="text-brand-destructive cursor-pointer rounded-full p-1.5 border border-brand-destructive/20 bg-brand-destructive/5 hover:bg-brand-destructive/10"
-              >
-                <XMarkIcon className="w-4 h-4" />
-              </button>
+                label="Delete entry"
+              />
             </div>
           ))}
         </div>

@@ -16,28 +16,34 @@ import { MetricList } from "./features/metrics/MetricList";
 import { EntryForm } from "./features/entries/EntryForm";
 import { DailyView } from "./features/entries/DailyView";
 
-type Tab = "daily" | "log" | "metrics";
+const enum Tab {
+  Daily = "daily",
+  Log = "log",
+  Metrics = "metrics",
+}
 
-const tabs: {
+interface TabConfig {
   id: Tab;
   label: string;
   outlineIcon: typeof CalendarDaysOutline;
   solidIcon: typeof CalendarDaysSolid;
-}[] = [
+}
+
+const tabs: TabConfig[] = [
   {
-    id: "daily",
+    id: Tab.Daily,
     label: "Daily View",
     outlineIcon: CalendarDaysOutline,
     solidIcon: CalendarDaysSolid,
   },
   {
-    id: "log",
+    id: Tab.Log,
     label: "Log Entry",
     outlineIcon: PencilSquareOutline,
     solidIcon: PencilSquareSolid,
   },
   {
-    id: "metrics",
+    id: Tab.Metrics,
     label: "Metrics",
     outlineIcon: ChartBarOutline,
     solidIcon: ChartBarSolid,
@@ -45,7 +51,7 @@ const tabs: {
 ];
 
 function App() {
-  const [activeTab, setActiveTab] = useState<Tab>("daily");
+  const [activeTab, setActiveTab] = useState<Tab>(Tab.Daily);
   const [date, setDate] = useState(
     () => new Date().toISOString().split("T")[0],
   );
@@ -114,7 +120,7 @@ function App() {
       {/* Content */}
       <main className="flex-1 md:flex-2 overflow-y-auto p-4 sm:p-6 md:p-8 md:pt-12">
         <div className="max-w-2xl mx-auto md:mx-0">
-          {activeTab === "daily" && (
+          {activeTab === Tab.Daily && (
             <DailyView
               date={date}
               onDateChange={setDate}
@@ -126,11 +132,11 @@ function App() {
             />
           )}
 
-          {activeTab === "log" && (
+          {activeTab === Tab.Log && (
             <EntryForm metrics={metrics} onLog={handleLog} />
           )}
 
-          {activeTab === "metrics" && (
+          {activeTab === Tab.Metrics && (
             <>
               <MetricForm onCreateMetric={createMetric} />
               <div className="mt-8">

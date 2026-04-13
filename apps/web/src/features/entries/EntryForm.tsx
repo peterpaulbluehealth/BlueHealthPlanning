@@ -7,9 +7,6 @@ import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
 import { toDateTimeLocal, withCurrentTime } from "../../lib/date";
 
-const baseLabelClassName =
-  "font-(--font-mono) text-xs text-brand-teal uppercase tracking-wide block mb-1";
-
 type EntryFormProps = {
   metrics: Metric[];
   onLog: (metricId: string, value: number, loggedAt: Date) => Promise<void>;
@@ -28,16 +25,7 @@ export function EntryForm({ metrics, onLog }: EntryFormProps) {
     }
   }, [metrics, metricId]);
 
-  if (metrics.length === 0) {
-    return (
-      <Card className="p-5 space-y-6">
-        <CardHeader title="Log Entry" />
-        <p className="text-sm text-brand-muted-fg">
-          No metrics configured. Create a metric first.
-        </p>
-      </Card>
-    );
-  }
+  const hasMetrics = metrics.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,59 +56,73 @@ export function EntryForm({ metrics, onLog }: EntryFormProps) {
   }
 
   return (
-    <Card as="form" onSubmit={handleSubmit} className="p-5 space-y-6">
+    <Card
+      as={hasMetrics ? "form" : "div"}
+      onSubmit={hasMetrics ? handleSubmit : undefined}
+      className="p-5 space-y-6"
+    >
       <CardHeader title="Log Entry" />
 
-      {feedback && (
-        <FeedbackBadge
-          message={feedback.message}
-          type={feedback.type}
-          onDismiss={clearFeedback}
-        />
+      {!hasMetrics ? (
+        <p className="text-sm text-brand-muted-fg">
+          No metrics configured. Create a metric first.
+        </p>
+      ) : (
+        <>
+          {feedback && (
+            <FeedbackBadge
+              message={feedback.message}
+              type={feedback.type}
+              onDismiss={clearFeedback}
+            />
+          )}
+
+          <div>
+            <label className="font-(--font-mono) text-xs text-brand-teal uppercase tracking-wide block mb-1">
+              Metric
+            </label>
+            <select
+              value={metricId}
+              onChange={(e) => setMetricId(e.target.value)}
+              className="border border-brand-border rounded-lg h-[50px] px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue w-full"
+            >
+              {metrics.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.unit})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Value"
+              type="number"
+              placeholder="e.g., 2.5"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              min="0"
+              step="any"
+              required
+            />
+            <Input
+              label="Date & Time"
+              type="datetime-local"
+              value={dateTime}
+              onChange={(e) => setDateTime(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="bg-brand-blue text-white rounded-full w-full p-4 text-base font-medium cursor-pointer disabled:opacity-50 hover:bg-brand-teal"
+          >
+            {submitting ? "Logging..." : "Log Entry"}
+          </button>
+        </>
       )}
-
-      <div>
-        <label className={baseLabelClassName}>Metric</label>
-        <select
-          value={metricId}
-          onChange={(e) => setMetricId(e.target.value)}
-          className="border border-brand-border rounded-lg h-[50px] px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue w-full"
-        >
-          {metrics.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name} ({m.unit})
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          label="Value"
-          type="number"
-          placeholder="e.g., 2.5"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          min="0"
-          step="any"
-          required
-        />
-        <Input
-          label="Date & Time"
-          type="datetime-local"
-          value={dateTime}
-          onChange={(e) => setDateTime(e.target.value)}
-          required
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={submitting}
-        className="bg-brand-blue text-white rounded-full w-full p-4 text-base font-medium cursor-pointer disabled:opacity-50 hover:bg-brand-teal"
-      >
-        {submitting ? "Logging..." : "Log Entry"}
-      </button>
     </Card>
   );
 }

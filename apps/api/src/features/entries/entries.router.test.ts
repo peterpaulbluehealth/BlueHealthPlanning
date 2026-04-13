@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { Direction, ColorStatus } from "@bluehealth/shared";
 import express from "express";
 import request from "supertest";
 import { metricsRouter } from "../metrics/metrics.router";
@@ -25,7 +26,7 @@ describe("entries router", () => {
       thresholdRed: 1,
       thresholdYellow: 1.5,
       thresholdGreen: 2,
-      direction: "HIGHER_IS_BETTER",
+      direction: Direction.HIGHER_IS_BETTER,
     });
 
     metricId = res.body.id;
@@ -43,7 +44,7 @@ describe("entries router", () => {
       .send({ metricId, value: 2.5 });
 
     expect(res.status).toBe(201);
-    expect(res.body).toHaveProperty("colorStatus", "green");
+    expect(res.body).toHaveProperty("colorStatus", ColorStatus.GREEN);
     expect(res.body).toHaveProperty("metric");
   });
 

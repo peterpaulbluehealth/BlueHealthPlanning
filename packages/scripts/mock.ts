@@ -1,3 +1,5 @@
+import { Direction } from "@bluehealth/shared";
+
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
 // ---------------------------------------------------------------------------
@@ -42,7 +44,7 @@ function daysAgo(n: number, hour: number): string {
 interface MetricDef {
   name: string;
   unit: string;
-  direction: "HIGHER_IS_BETTER" | "LOWER_IS_BETTER";
+  direction: Direction;
   thresholdRed: number;
   thresholdYellow: number;
   thresholdGreen: number;
@@ -53,7 +55,7 @@ const metrics: MetricDef[] = [
   {
     name: "Water Intake",
     unit: "L",
-    direction: "HIGHER_IS_BETTER",
+    direction: Direction.HIGHER_IS_BETTER,
     thresholdRed: 1,
     thresholdYellow: 1.5,
     thresholdGreen: 2,
@@ -77,7 +79,7 @@ const metrics: MetricDef[] = [
   {
     name: "Resting Heart Rate",
     unit: "bpm",
-    direction: "LOWER_IS_BETTER",
+    direction: Direction.LOWER_IS_BETTER,
     thresholdRed: 100,
     thresholdYellow: 80,
     thresholdGreen: 60,
@@ -94,7 +96,7 @@ const metrics: MetricDef[] = [
   {
     name: "Sleep Duration",
     unit: "hrs",
-    direction: "HIGHER_IS_BETTER",
+    direction: Direction.HIGHER_IS_BETTER,
     thresholdRed: 5,
     thresholdYellow: 6,
     thresholdGreen: 7,

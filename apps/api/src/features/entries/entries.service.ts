@@ -1,7 +1,8 @@
 import {
   createEntrySchema,
+  ColorStatus,
+  Direction,
   type CreateEntry,
-  type ColorStatus,
 } from "@bluehealth/shared";
 import type { HealthMetric } from "../../generated/prisma/client";
 import * as entriesRepo from "./entries.repository";
@@ -13,18 +14,18 @@ export function computeColorStatus(
   metric: HealthMetric,
 ): ColorStatus {
   const { thresholdGreen, thresholdYellow, direction } = metric;
-  if (direction === "HIGHER_IS_BETTER") {
+  if (direction === Direction.HIGHER_IS_BETTER) {
     const green = Math.max(thresholdGreen, thresholdYellow);
     const yellow = Math.min(thresholdGreen, thresholdYellow);
-    if (value >= green) return "green";
-    if (value >= yellow) return "yellow";
-    return "red";
+    if (value >= green) return ColorStatus.GREEN;
+    if (value >= yellow) return ColorStatus.YELLOW;
+    return ColorStatus.RED;
   }
   const green = Math.min(thresholdGreen, thresholdYellow);
   const yellow = Math.max(thresholdGreen, thresholdYellow);
-  if (value <= green) return "green";
-  if (value <= yellow) return "yellow";
-  return "red";
+  if (value <= green) return ColorStatus.GREEN;
+  if (value <= yellow) return ColorStatus.YELLOW;
+  return ColorStatus.RED;
 }
 
 export async function getDailyView(date: string) {

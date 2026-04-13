@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { Direction } from "../enums";
 
-export const directionSchema = z.enum(["HIGHER_IS_BETTER", "LOWER_IS_BETTER"]);
+export const directionSchema = z.nativeEnum(Direction);
 
 export const createMetricSchema = z.object({
   name: z.string().min(1),
@@ -8,7 +9,7 @@ export const createMetricSchema = z.object({
   thresholdRed: z.number(),
   thresholdYellow: z.number(),
   thresholdGreen: z.number(),
-  direction: directionSchema.default("HIGHER_IS_BETTER"),
+  direction: directionSchema.default(Direction.HIGHER_IS_BETTER),
 });
 
 export const metricSchema = createMetricSchema.extend({
@@ -17,6 +18,5 @@ export const metricSchema = createMetricSchema.extend({
   updatedAt: z.coerce.date(),
 });
 
-export type Direction = z.infer<typeof directionSchema>;
 export type CreateMetric = z.infer<typeof createMetricSchema>;
 export type Metric = z.infer<typeof metricSchema>;

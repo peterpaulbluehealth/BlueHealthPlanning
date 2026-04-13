@@ -1,6 +1,6 @@
-import type { Metric } from "@bluehealth/shared";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Direction, type Metric } from "@bluehealth/shared";
 import { Card, CardHeader } from "../../components/Card";
+import { DeleteButton } from "../../components/DeleteButton";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
 
@@ -71,20 +71,17 @@ export function MetricList({ metrics, onDelete }: MetricListProps) {
                       Green: {metric.thresholdGreen}
                     </span>
                     <span className="font-(--font-mono) text-xs text-brand-muted-fg">
-                      {metric.direction === "HIGHER_IS_BETTER"
+                      {metric.direction === Direction.HIGHER_IS_BETTER
                         ? "Higher is better"
                         : "Lower is better"}
                     </span>
                   </div>
                 </div>
 
-                <button
-                  type="button"
+                <DeleteButton
                   onClick={() => handleDelete(metric.id)}
-                  className="text-brand-destructive cursor-pointer rounded-full p-1.5 border border-brand-destructive/20 bg-brand-destructive/5 hover:bg-brand-destructive/10"
-                >
-                  <XMarkIcon className="w-4 h-4" />
-                </button>
+                  label="Delete metric"
+                />
               </div>
             </div>
           ))}

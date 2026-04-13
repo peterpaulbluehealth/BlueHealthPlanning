@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { ColorStatus } from "../enums";
 import { metricSchema } from "./metric.schema";
 
-export const colorStatusSchema = z.enum(["green", "yellow", "red"]);
+export const colorStatusSchema = z.nativeEnum(ColorStatus);
 
 export const createEntrySchema = z.object({
   metricId: z.string().min(1),
@@ -20,7 +21,6 @@ export const entryWithStatusSchema = entrySchema.extend({
   metric: metricSchema,
 });
 
-export type ColorStatus = z.infer<typeof colorStatusSchema>;
 export type CreateEntry = z.infer<typeof createEntrySchema>;
 export type Entry = z.infer<typeof entrySchema>;
 export type EntryWithStatus = z.infer<typeof entryWithStatusSchema>;
