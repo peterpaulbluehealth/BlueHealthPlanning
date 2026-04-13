@@ -1,5 +1,6 @@
 import type { Metric } from "@bluehealth/shared";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Card, CardHeader } from "../../components/Card";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
 
@@ -25,14 +26,9 @@ export function MetricList({ metrics, onDelete }: MetricListProps) {
   }
 
   return (
-    <div className="bg-brand-card rounded-2xl">
+    <Card>
       <div className="p-5">
-        <div className="flex items-center gap-3">
-          <div className="size-2 rounded-full bg-brand-blue shrink-0" />
-          <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
-            Metrics
-          </h2>
-        </div>
+        <CardHeader title="Metrics" />
       </div>
 
       {feedback && (
@@ -94,6 +90,6 @@ export function MetricList({ metrics, onDelete }: MetricListProps) {
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

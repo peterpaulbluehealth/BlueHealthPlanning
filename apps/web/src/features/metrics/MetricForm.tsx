@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CreateMetric, Direction } from "@bluehealth/shared";
 import { createMetricSchema } from "@bluehealth/shared";
+import { Card, CardHeader } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
@@ -61,16 +62,8 @@ export function MetricForm({ onCreateMetric }: MetricFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-brand-card rounded-2xl p-5 space-y-6"
-    >
-      <div className="flex items-center gap-3">
-        <div className="size-2 rounded-full bg-brand-blue shrink-0" />
-        <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
-          Create Metric
-        </h2>
-      </div>
+    <Card as="form" onSubmit={handleSubmit} className="p-5 space-y-6">
+      <CardHeader title="Create Metric" />
 
       {feedback && (
         <FeedbackBadge
@@ -152,6 +145,6 @@ export function MetricForm({ onCreateMetric }: MetricFormProps) {
       >
         {submitting ? "Creating..." : "Create Metric"}
       </button>
-    </form>
+    </Card>
   );
 }

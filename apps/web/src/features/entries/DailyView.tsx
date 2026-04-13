@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { EntryWithStatus, Metric } from "@bluehealth/shared";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { StatusDot } from "./StatusDot";
+import { Card, CardHeader } from "../../components/Card";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
 
@@ -45,15 +46,10 @@ export function DailyView({
   }
 
   return (
-    <div className="bg-brand-card rounded-2xl">
+    <Card>
       <div className="p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex items-center gap-3">
-            <div className="size-2 rounded-full bg-brand-blue shrink-0" />
-            <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
-              Daily View
-            </h2>
-          </div>
+          <CardHeader title="Daily View" />
 
           <div className="flex items-center gap-2 sm:ml-auto">
             <input
@@ -130,6 +126,6 @@ export function DailyView({
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

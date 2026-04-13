@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Metric } from "@bluehealth/shared";
 import { createEntrySchema } from "@bluehealth/shared";
+import { Card, CardHeader } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
 import { useFeedback } from "../../hooks/useFeedback";
@@ -29,17 +30,12 @@ export function EntryForm({ metrics, onLog }: EntryFormProps) {
 
   if (metrics.length === 0) {
     return (
-      <div className="bg-brand-card rounded-2xl p-5 space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="size-2 rounded-full bg-brand-blue shrink-0" />
-          <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
-            Log Entry
-          </h2>
-        </div>
+      <Card className="p-5 space-y-6">
+        <CardHeader title="Log Entry" />
         <p className="text-sm text-brand-muted-fg">
           No metrics configured. Create a metric first.
         </p>
-      </div>
+      </Card>
     );
   }
 
@@ -72,16 +68,8 @@ export function EntryForm({ metrics, onLog }: EntryFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-brand-card rounded-2xl p-5 space-y-6"
-    >
-      <div className="flex items-center gap-3">
-        <div className="size-2 rounded-full bg-brand-blue shrink-0" />
-        <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
-          Log Entry
-        </h2>
-      </div>
+    <Card as="form" onSubmit={handleSubmit} className="p-5 space-y-6">
+      <CardHeader title="Log Entry" />
 
       {feedback && (
         <FeedbackBadge
@@ -133,6 +121,6 @@ export function EntryForm({ metrics, onLog }: EntryFormProps) {
       >
         {submitting ? "Logging..." : "Log Entry"}
       </button>
-    </form>
+    </Card>
   );
 }
