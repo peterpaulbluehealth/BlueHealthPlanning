@@ -108,11 +108,17 @@ The UI theme was reverse-engineered from app.bluehealth.co — warm cream backgr
 | [002](docs/decisions/002-shared-schemas.md)       | Shared Zod Schemas   | Single source of truth for domain contracts via `@bluehealth/shared` |
 | [003](docs/decisions/003-layered-features.md)     | Layered Features     | Repository / Service / Router separation with typed error handling   |
 | [004](docs/decisions/004-threshold-evaluation.md) | Threshold Evaluation | `computeColorStatus` as a pure function with directional thresholds  |
+| [005](docs/decisions/005-sparkline-extension.md)  | 7-Day Sparkline      | Inline SVG trend sparkline per metric — zero-dependency extension    |
+
+## Extensions
+
+### 7-Day Sparkline ([ADR 005](docs/decisions/005-sparkline-extension.md))
+
+Each metric in the Daily View shows a 7-day trend sparkline — a pure inline SVG polyline with no chart library. The `GET /trends?date=` endpoint aggregates entries into daily averages per metric, returning 7 data points (null for days with no entries). The sparkline stroke color reflects the metric's latest `ColorStatus` (green/yellow/red). Lives in its own `features/trends/` domain following the same Repository / Service / Router pattern.
 
 ## What I'd Build Next
 
 - AI Coach - use trend metrics to show tips
-- Sparkline - 7-day metrics charts
 - Authentication + per-user metric ownership via JWT middleware
 - Wearable integration (Apple Health, Garmin) via an adapter pattern
 - FHIR-compatible data export for health record interoperability
