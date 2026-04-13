@@ -1,0 +1,22 @@
+{
+  "name": "@bluehealth/root",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter=api --filter=web dev",
+    "dev:api": "pnpm --filter=api dev",
+    "dev:web": "pnpm --filter=web dev",
+    "test": "pnpm --filter=api test",
+    "db:migrate": "pnpm --filter=api db:migrate",
+    "typecheck": "pnpm --filter=web --filter=api typecheck",
+    "generate:mock": "pnpm --filter=@bluehealth/scripts mock"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

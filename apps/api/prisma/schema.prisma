@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model HealthMetric {
+  id              String        @id @default(cuid())
+  name            String
+  unit            String
+  thresholdRed    Float
+  thresholdYellow Float
+  thresholdGreen  Float
+  direction       Direction     @default(HIGHER_IS_BETTER)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  entries         MetricEntry[]
+}
+
+model MetricEntry {
+  id        String       @id @default(cuid())
+  value     Float
+  loggedAt  DateTime     @default(now())
+  createdAt DateTime     @default(now())
+  metricId  String
+  metric    HealthMetric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+}
+
+enum Direction {
+  HIGHER_IS_BETTER
+  LOWER_IS_BETTER
+}
