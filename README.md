@@ -15,10 +15,10 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 
 # 3. Generate Prisma client
-pnpm --filter=api db:generate
+pnpm db:generate
 
 # 4. Create SQLite database and apply migrations
-pnpm --filter=api db:migrate
+pnpm db:migrate
 
 # 5. Start both API and web dev servers
 pnpm dev
