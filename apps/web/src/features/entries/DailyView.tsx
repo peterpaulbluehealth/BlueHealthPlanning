@@ -1,10 +1,12 @@
 import { useState } from "react";
-import type { EntryWithStatus, Metric } from "@bluehealth/shared";
+import type { EntryWithStatus, Metric, MetricTrend } from "@bluehealth/shared";
 import { StatusDot } from "./StatusDot";
 import { Card, CardHeader } from "../../components/Card";
 import { DeleteButton } from "../../components/DeleteButton";
 import { Input } from "../../components/Input";
 import { FeedbackBadge } from "../../components/FeedbackBadge";
+import { Sparkline } from "../../components/Sparkline";
+import { groupBy } from "../../lib/groupBy";
 import { useFeedback } from "../../hooks/useFeedback";
 
 type DailyViewProps = {
@@ -14,6 +16,7 @@ type DailyViewProps = {
   loading: boolean;
   error: string | null;
   metrics: Metric[];
+  trends: MetricTrend[];
   onDelete: (id: string) => Promise<void>;
 };
 
@@ -24,6 +27,7 @@ export function DailyView({
   loading,
   error,
   metrics,
+  trends,
   onDelete,
 }: DailyViewProps) {
   const [filterMetricId, setFilterMetricId] = useState("all");
@@ -95,33 +99,52 @@ export function DailyView({
           No entries for this day.
         </p>
       ) : (
-        <div className="divide-y divide-brand-border">
-          {filtered.map((entry) => (
-            <div key={entry.id} className="py-4 px-5 flex items-center gap-3">
-              <StatusDot status={entry.colorStatus} />
+        <div className="divide-y divide-brand-border overflow-hidden rounded-b-2xl">
+          {groupBy(filtered, (e) => e.metricId).map(([metricId, group]) => {
+            const trend = trends.find((t) => t.metricId === metricId);
+            return (
+              <div key={metricId}>
+                <div className="flex items-center gap-3 px-5 pt-4 pb-1">
+                  <span className="text-sm text-brand-fg font-medium">
+                    {group[0].metric.name}
+                  </span>
+                  {trend && (
+                    <Sparkline
+                      points={trend.points}
+                      colorStatus={trend.latestColorStatus}
+                    />
+                  )}
+                </div>
 
-              <div className="flex-1 min-w-0">
-                <span className="text-sm text-brand-fg font-medium">
-                  {entry.metric.name}
-                </span>
-                <span className="font-(--font-mono) text-xs text-brand-teal ml-2">
-                  {new Date(entry.loggedAt).toLocaleTimeString("nl-NL", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
+                {group.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="py-3 px-5 pl-8 flex items-center gap-3 border-t border-brand-border/40 hover:bg-brand-sage transition-colors"
+                  >
+                    <StatusDot status={entry.colorStatus} />
+
+                    <div className="flex-1 min-w-0">
+                      <span className="font-(--font-mono) text-xs text-brand-teal">
+                        {new Date(entry.loggedAt).toLocaleTimeString("nl-NL", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+
+                    <span className="font-(--font-mono) text-sm text-brand-fg">
+                      {entry.value} {entry.metric.unit}
+                    </span>
+
+                    <DeleteButton
+                      onClick={() => handleDelete(entry.id)}
+                      label="Delete entry"
+                    />
+                  </div>
+                ))}
               </div>
-
-              <span className="font-(--font-mono) text-sm text-brand-fg">
-                {entry.value} {entry.metric.unit}
-              </span>
-
-              <DeleteButton
-                onClick={() => handleDelete(entry.id)}
-                label="Delete entry"
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </Card>

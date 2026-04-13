@@ -1,24 +1,15 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { Direction, ColorStatus } from "@bluehealth/shared";
-import express from "express";
 import request from "supertest";
-import { metricsRouter } from "../metrics/metrics.router";
-import { entriesRouter } from "./entries.router";
-import { errorHandler } from "../../lib/errorHandler";
-import { prisma } from "../../lib/prisma";
+import { createTestApp, resetDb, disconnectDb } from "../../lib/testApp";
 
-const app = express();
-app.use(express.json());
-app.use("/metrics", metricsRouter);
-app.use("/entries", entriesRouter);
-app.use(errorHandler);
+const app = createTestApp();
 
 let metricId: string;
 
 describe("entries router", () => {
   beforeAll(async () => {
-    await prisma.metricEntry.deleteMany();
-    await prisma.healthMetric.deleteMany();
+    await resetDb();
 
     const res = await request(app).post("/metrics").send({
       name: "Test",
@@ -33,9 +24,8 @@ describe("entries router", () => {
   });
 
   afterAll(async () => {
-    await prisma.metricEntry.deleteMany();
-    await prisma.healthMetric.deleteMany();
-    await prisma.$disconnect();
+    await resetDb();
+    await disconnectDb();
   });
 
   it("POST /entries creates entry with colorStatus green for value above green threshold", async () => {

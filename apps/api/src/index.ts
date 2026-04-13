@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { metricsRouter } from "./features/metrics/metrics.router";
 import { entriesRouter } from "./features/entries/entries.router";
+import { trendsRouter } from "./features/trends/trends.router";
 import { errorHandler } from "./lib/errorHandler";
 
 const app = express();
@@ -16,6 +17,7 @@ app.get("/health", (_req, res) => {
 });
 app.use("/metrics", metricsRouter);
 app.use("/entries", entriesRouter);
+app.use("/trends", trendsRouter);
 
 app.use(errorHandler);
 

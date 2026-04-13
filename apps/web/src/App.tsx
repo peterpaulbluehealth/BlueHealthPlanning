@@ -11,6 +11,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { useMetrics } from "./features/metrics/useMetrics";
 import { useEntries } from "./features/entries/useEntries";
+import { useTrend } from "./features/trends/useTrend";
 import { MetricForm } from "./features/metrics/MetricForm";
 import { MetricList } from "./features/metrics/MetricList";
 import { EntryForm } from "./features/entries/EntryForm";
@@ -58,6 +59,7 @@ function App() {
 
   const { metrics, createMetric, deleteMetric } = useMetrics();
   const { entries, loading, error, logEntry, deleteEntry } = useEntries(date);
+  const { trends } = useTrend(date);
 
   async function handleLog(metricId: string, value: number, loggedAt: Date) {
     await logEntry({ metricId, value, loggedAt });
@@ -66,7 +68,7 @@ function App() {
   return (
     <div className="flex flex-col md:flex-row h-screen bg-brand-bg overflow-hidden">
       {/* Mobile header */}
-      <header className="md:hidden bg-brand-muted rounded-2xl m-3 p-4 flex items-center gap-4">
+      <header className="md:hidden bg-brand-muted rounded-2xl m-3 p-2 flex items-center gap-2">
         <h1 className="font-(--font-display) text-2xl font-semibold leading-none">
           blue
         </h1>
@@ -128,6 +130,7 @@ function App() {
               loading={loading}
               error={error}
               metrics={metrics}
+              trends={trends}
               onDelete={deleteEntry}
             />
           )}

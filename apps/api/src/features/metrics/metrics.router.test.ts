@@ -1,25 +1,17 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import express from "express";
 import request from "supertest";
-import { metricsRouter } from "./metrics.router";
-import { errorHandler } from "../../lib/errorHandler";
-import { prisma } from "../../lib/prisma";
+import { createTestApp, resetDb, disconnectDb } from "../../lib/testApp";
 
-const app = express();
-app.use(express.json());
-app.use("/metrics", metricsRouter);
-app.use(errorHandler);
+const app = createTestApp();
 
 describe("metrics router", () => {
   beforeAll(async () => {
-    await prisma.metricEntry.deleteMany();
-    await prisma.healthMetric.deleteMany();
+    await resetDb();
   });
 
   afterAll(async () => {
-    await prisma.metricEntry.deleteMany();
-    await prisma.healthMetric.deleteMany();
-    await prisma.$disconnect();
+    await resetDb();
+    await disconnectDb();
   });
 
   it("POST /metrics creates a metric with valid body", async () => {
