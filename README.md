@@ -24,8 +24,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
-- API: http://localhost:4000
-- Web: http://localhost:3000
+- API: [http://localhost:4000](http://localhost:4000)
+- Web: [http://localhost:3000](http://localhost:3000)
 
 `pnpm dev` runs both in parallel. Alternatively, `pnpm dev:api` and `pnpm dev:web` can run in separate terminals.
 
@@ -94,7 +94,7 @@ A typed `AppError` class carries HTTP status + error code. Factory helpers (`err
 
 ### Vite Proxy
 
-The dev server proxies `/api/*` to Express, rewriting the prefix — avoids CORS in development and mirrors a production reverse-proxy setup. The frontend uses relative `/api/...` paths everywhere.
+The dev server proxies `/api/`\* to Express, rewriting the prefix — avoids CORS in development and mirrors a production reverse-proxy setup. The frontend uses relative `/api/...` paths everywhere.
 
 ## Design
 
