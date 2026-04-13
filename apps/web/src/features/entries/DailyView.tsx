@@ -1,0 +1,135 @@
+import { useState } from "react";
+import type { EntryWithStatus, Metric } from "@bluehealth/shared";
+import { XMarkIcon } from "@heroicons/react/24/outline";
+import { StatusDot } from "./StatusDot";
+import { FeedbackBadge } from "../../components/FeedbackBadge";
+import { useFeedback } from "../../hooks/useFeedback";
+
+type DailyViewProps = {
+  date: string;
+  onDateChange: (date: string) => void;
+  entries: EntryWithStatus[];
+  loading: boolean;
+  error: string | null;
+  metrics: Metric[];
+  onDelete: (id: string) => Promise<void>;
+};
+
+export function DailyView({
+  date,
+  onDateChange,
+  entries,
+  loading,
+  error,
+  metrics,
+  onDelete,
+}: DailyViewProps) {
+  const [filterMetricId, setFilterMetricId] = useState("all");
+  const { feedback, setFeedback, clearFeedback } = useFeedback();
+
+  const filtered =
+    filterMetricId === "all"
+      ? entries
+      : entries.filter((e) => e.metricId === filterMetricId);
+
+  async function handleDelete(id: string) {
+    try {
+      await onDelete(id);
+      setFeedback({ message: "Entry deleted.", type: "success" });
+    } catch (err) {
+      setFeedback({
+        message: err instanceof Error ? err.message : "Failed to delete entry",
+        type: "error",
+      });
+    }
+  }
+
+  return (
+    <div className="bg-brand-card rounded-2xl">
+      <div className="p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex items-center gap-3">
+            <div className="size-2 rounded-full bg-brand-blue shrink-0" />
+            <h2 className="font-(--font-display) text-xl text-brand-muted-fg">
+              Daily View
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => onDateChange(e.target.value)}
+              max={new Date().toISOString().split("T")[0]}
+              className="border border-brand-border rounded-lg h-[36px] px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            />
+            <select
+              value={filterMetricId}
+              onChange={(e) => setFilterMetricId(e.target.value)}
+              className="border border-brand-border rounded-lg h-[36px] px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            >
+              <option value="all">All metrics</option>
+              {metrics.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {feedback && (
+          <FeedbackBadge
+            message={feedback.message}
+            type={feedback.type}
+            onDismiss={clearFeedback}
+          />
+        )}
+      </div>
+
+      {loading ? (
+        <p className="px-5 pb-5 text-sm text-brand-muted-fg">
+          Loading entries...
+        </p>
+      ) : error ? (
+        <p className="px-5 pb-5 text-sm text-brand-destructive">{error}</p>
+      ) : filtered.length === 0 ? (
+        <p className="px-5 pb-5 text-sm text-brand-muted-fg">
+          No entries for this day.
+        </p>
+      ) : (
+        <div className="divide-y divide-brand-border">
+          {filtered.map((entry) => (
+            <div key={entry.id} className="py-4 px-5 flex items-center gap-3">
+              <StatusDot status={entry.colorStatus} />
+
+              <div className="flex-1 min-w-0">
+                <span className="text-sm text-brand-fg font-medium">
+                  {entry.metric.name}
+                </span>
+                <span className="font-(--font-mono) text-xs text-brand-teal ml-2">
+                  {new Date(entry.loggedAt).toLocaleTimeString("nl-NL", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+
+              <span className="font-(--font-mono) text-sm text-brand-fg">
+                {entry.value} {entry.metric.unit}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handleDelete(entry.id)}
+                className="text-brand-destructive cursor-pointer rounded-full p-1.5 border border-brand-destructive/20 bg-brand-destructive/5 hover:bg-brand-destructive/10"
+              >
+                <XMarkIcon className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
