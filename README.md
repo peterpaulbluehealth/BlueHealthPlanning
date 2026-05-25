@@ -1,6 +1,6 @@
-# Blue Health - Tracker
+# Blue Health — Clinic Staff Planning
 
-Configurable health metrics with threshold ranges and color-coded feedback.
+Internal operations tool for managing clinic staff schedules, availability, leave, and shift planning.
 
 ## Quick Start
 

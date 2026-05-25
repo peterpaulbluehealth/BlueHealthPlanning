@@ -7,29 +7,259 @@ datasource db {
   provider = "sqlite"
 }
 
-model HealthMetric {
+// ─── Auth & Users ───────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  googleId  String?  @unique
+  role      UserRole @default(FRONT_DESK)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  staffProfile        StaffProfile?
+  availabilityEntries AvailabilityEntry[]
+  leaveRequests       LeaveRequest[]
+  assignments         Assignment[]
+  createdSchedules    Schedule[]          @relation("ScheduleCreator")
+  approvedLeave       LeaveRequest[]      @relation("LeaveApprover")
+}
+
+enum UserRole {
+  ADMIN
+  DOCTOR
+  NURSE
+  FRONT_DESK
+  OPS_MANAGER
+}
+
+// ─── Staff Profile ───────────────────────────────────────────────────────────
+
+model StaffProfile {
+  id               String       @id @default(cuid())
+  userId           String       @unique
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contractType     ContractType @default(FIXED_FULL_TIME)
+  maxHoursPerWeek  Float        @default(40)
+  locationId       String?
+  location         Location?    @relation(fields: [locationId], references: [id])
+  preferredShifts  String       @default("[]") // JSON: ShiftType[]
+  notes            String?
+  holidayBalance   Float        @default(0)
+  holidayAccrued   Float        @default(0)
+  startDate        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+enum ContractType {
+  ZERO_HOURS
+  FREELANCER
+  FIXED_FULL_TIME
+  FIXED_PART_TIME
+  FLEXIBLE_PART_TIME
+}
+
+// ─── Locations ───────────────────────────────────────────────────────────────
+
+model Location {
+  id             String          @id @default(cuid())
+  name           String
+  address        String?
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  staffProfiles  StaffProfile[]
+  shiftTemplates ShiftTemplate[]
+  schedules      Schedule[]
+}
+
+// ─── Shift Templates ─────────────────────────────────────────────────────────
+
+model ShiftTemplate {
+  id           String    @id @default(cuid())
+  locationId   String
+  location     Location  @relation(fields: [locationId], references: [id])
+  shiftType    ShiftType
+  startTime    String // "08:00"
+  endTime      String // "12:00"
+  isActive     Boolean   @default(true)
+  minDoctors   Int       @default(1)
+  minNurses    Int       @default(1)
+  minFrontDesk Int       @default(1)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  shiftInstances ShiftInstance[]
+}
+
+enum ShiftType {
+  MORNING
+  MIDDAY
+  EVENING
+}
+
+// ─── Schedules ───────────────────────────────────────────────────────────────
+
+model Schedule {
+  id          String         @id @default(cuid())
+  locationId  String
+  location    Location       @relation(fields: [locationId], references: [id])
+  name        String
+  startDate   DateTime
+  endDate     DateTime
+  status      ScheduleStatus @default(DRAFT)
+  createdById String
+  createdBy   User           @relation("ScheduleCreator", fields: [createdById], references: [id])
+  publishedAt DateTime?
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  shiftInstances ShiftInstance[]
+}
+
+enum ScheduleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// ─── Shift Instances ─────────────────────────────────────────────────────────
+
+model ShiftInstance {
   id              String        @id @default(cuid())
-  name            String
-  unit            String
-  thresholdRed    Float
-  thresholdYellow Float
-  thresholdGreen  Float
-  direction       Direction     @default(HIGHER_IS_BETTER)
+  scheduleId      String
+  schedule        Schedule      @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  shiftTemplateId String
+  shiftTemplate   ShiftTemplate @relation(fields: [shiftTemplateId], references: [id])
+  date            DateTime
+  isOpen          Boolean       @default(true)
+  notes           String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
-  entries         MetricEntry[]
+
+  assignments Assignment[]
 }
 
-model MetricEntry {
-  id        String       @id @default(cuid())
-  value     Float
-  loggedAt  DateTime     @default(now())
-  createdAt DateTime     @default(now())
-  metricId  String
-  metric    HealthMetric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+// ─── Assignments ─────────────────────────────────────────────────────────────
+
+model Assignment {
+  id              String        @id @default(cuid())
+  shiftInstanceId String
+  shiftInstance   ShiftInstance @relation(fields: [shiftInstanceId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  isBackup        Boolean       @default(false)
+  isTraining      Boolean       @default(false)
+  overrideWarning String? // reason admin overrode a constraint
+  hours           Float? // hours for this specific assignment
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 }
 
-enum Direction {
-  HIGHER_IS_BETTER
-  LOWER_IS_BETTER
+// ─── Availability ─────────────────────────────────────────────────────────────
+
+model AvailabilityEntry {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  shiftType ShiftType? // null = whole day
+  status    AvailabilityStatus
+  note      String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  PREFERRED
+  ON_LEAVE
+}
+
+// ─── Leave & Holiday ─────────────────────────────────────────────────────────
+
+model LeaveRequest {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate    DateTime
+  endDate      DateTime
+  type         LeaveType   @default(HOLIDAY)
+  status       LeaveStatus @default(PENDING)
+  note         String?
+  approvedById String?
+  approvedBy   User?       @relation("LeaveApprover", fields: [approvedById], references: [id])
+  approvedAt   DateTime?
+  hours        Float? // total hours of leave
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+enum LeaveType {
+  HOLIDAY
+  SICK
+  SPECIAL
+  UNPAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model HolidayBalance {
+  id        String   @id @default(cuid())
+  userId    String
+  year      Int
+  accrued   Float    @default(0)
+  used      Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, year])
+}
+
+// ─── ORT Rules ───────────────────────────────────────────────────────────────
+
+model OrtRule {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  startTime   String // "18:00"
+  endTime     String // "22:00"
+  daysOfWeek  String   @default("[]") // JSON: number[] (0=Sun…6=Sat)
+  percentage  Float? // e.g. 0.25 for 25%
+  label       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Holiday Accrual Rules ───────────────────────────────────────────────────
+
+model HolidayAccrualRule {
+  id            String        @id @default(cuid())
+  name          String
+  contractType  ContractType?
+  hoursPerYear  Float
+  accrualMethod String        @default("MONTHLY") // MONTHLY | WEEKLY | DAILY
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+// ─── App Settings ────────────────────────────────────────────────────────────
+
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
 }

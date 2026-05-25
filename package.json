@@ -10,7 +10,8 @@
     "db:generate": "pnpm --filter=api db:generate",
     "db:migrate": "pnpm --filter=api db:migrate",
     "typecheck": "pnpm --filter=web --filter=api typecheck",
-    "generate:mock": "pnpm --filter=@bluehealth/scripts mock"
+    "generate:mock": "pnpm --filter=@bluehealth/scripts mock",
+    "db:seed": "pnpm --filter=api db:seed"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
