@@ -100,8 +100,10 @@ const nl = {
     rejected: 'Afgewezen',
     open: 'Open',
     filled: 'Ingevuld',
+    full: 'Volledig bezet',
     partial: 'Gedeeltelijk',
     gap: 'Tekort',
+    empty: 'Leeg',
   },
   roles: {
     ADMIN: 'Beheerder',

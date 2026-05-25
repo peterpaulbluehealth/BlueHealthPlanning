@@ -100,8 +100,10 @@ const en = {
     rejected: 'Rejected',
     open: 'Open',
     filled: 'Filled',
+    full: 'Fully staffed',
     partial: 'Partial',
     gap: 'Gap',
+    empty: 'Empty',
   },
   roles: {
     ADMIN: 'Admin',
